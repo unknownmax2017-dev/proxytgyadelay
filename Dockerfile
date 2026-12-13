@@ -1,4 +1,3 @@
-
 # syntax=docker/dockerfile:1.7
 
 FROM python:3.12-slim AS builder
@@ -20,8 +19,6 @@ RUN "$VIRTUAL_ENV/bin/pip" install cryptography==46.0.5 certifi "httpx[http2]==0
 
 FROM python:3.12-slim AS runtime
 
-# ИСПРАВЛЕНО: TG_WS_PROXY_PORT теперь берет значение из переменной окружения PORT (которую дает Render), 
-# а если её нет, использует 1443.
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH=/opt/venv/bin:$PATH \
@@ -44,11 +41,10 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY proxy ./proxy
 COPY utils ./utils
-COPY docs/README.md LICENSE ./
+# Строка с docs/README.md и LICENSE удалена, чтобы сборка не падала
 
 USER app
 
-# ИСПРАВЛЕНО: Открываем 10000 порт (стандарт Render), а не 1443
 EXPOSE 10000
 
 ENTRYPOINT ["/usr/bin/tini", "--", "/bin/sh", "-lc", "set -eu; args=\"\
